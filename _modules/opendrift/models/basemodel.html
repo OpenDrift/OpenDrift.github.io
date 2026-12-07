@@ -170,11 +170,7 @@
 <span class="kn">from</span><span class="w"> </span><span class="nn">opendrift.models.physics_methods</span><span class="w"> </span><span class="kn">import</span> <span class="n">PhysicsMethods</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">opendrift.config</span><span class="w"> </span><span class="kn">import</span> <span class="n">Configurable</span><span class="p">,</span> <span class="n">CONFIG_LEVEL_BASIC</span><span class="p">,</span> <span class="n">CONFIG_LEVEL_ADVANCED</span><span class="p">,</span> <span class="n">CONFIG_LEVEL_ESSENTIAL</span>
 
-<span class="kn">import</span><span class="w"> </span><span class="nn">roaring_landmask</span>
-<span class="kn">from</span><span class="w"> </span><span class="nn">roaring_landmask</span><span class="w"> </span><span class="kn">import</span> <span class="n">RoaringLandmask</span>
-
 <span class="n">Mode</span> <span class="o">=</span> <span class="n">Enum</span><span class="p">(</span><span class="s1">'Mode'</span><span class="p">,</span> <span class="p">[</span><span class="s1">'Config'</span><span class="p">,</span> <span class="s1">'Ready'</span><span class="p">,</span> <span class="s1">'Run'</span><span class="p">,</span> <span class="s1">'Result'</span><span class="p">])</span>
-<span class="n">rl</span> <span class="o">=</span> <span class="n">roaring_landmask</span><span class="o">.</span><span class="n">RoaringLandmask</span><span class="o">.</span><span class="n">new</span><span class="p">()</span>
 
 <div class="viewcode-block" id="coastline_crossing">
 <a class="viewcode-back" href="../../../autoapi/opendrift/models/basemodel/index.html#opendrift.models.basemodel.coastline_crossing">[docs]</a>
@@ -224,6 +220,7 @@
         <span class="n">xx</span><span class="p">,</span> <span class="n">yy</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">meshgrid</span><span class="p">(</span><span class="n">x</span><span class="p">,</span><span class="n">y</span><span class="p">)</span>
         <span class="n">xx</span><span class="p">,</span> <span class="n">yy</span> <span class="o">=</span> <span class="n">xx</span><span class="o">.</span><span class="n">ravel</span><span class="p">(),</span> <span class="n">yy</span><span class="o">.</span><span class="n">ravel</span><span class="p">()</span>
 
+        <span class="n">rl</span> <span class="o">=</span> <span class="n">reader_global_landmask</span><span class="o">.</span><span class="n">get_mask</span><span class="p">()</span>
         <span class="n">rl_mask</span> <span class="o">=</span> <span class="n">rl</span><span class="o">.</span><span class="n">contains_many</span><span class="p">(</span><span class="n">xx</span><span class="p">,</span> <span class="n">yy</span><span class="p">)</span>
         <span class="k">if</span> <span class="n">np</span><span class="o">.</span><span class="n">any</span><span class="p">(</span><span class="n">rl_mask</span><span class="p">):</span>
             <span class="n">index</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">argmax</span><span class="p">(</span><span class="n">rl_mask</span><span class="p">)</span>
@@ -2403,12 +2400,12 @@
                 <span class="bp">self</span><span class="o">.</span><span class="n">elements_scheduled</span><span class="p">,</span> <span class="s1">'age_seconds'</span><span class="p">,</span>
                 <span class="n">np</span><span class="o">.</span><span class="n">zeros</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">num_elements_scheduled</span><span class="p">())))</span>
             <span class="n">newseed</span> <span class="o">=</span> <span class="o">~</span><span class="n">np</span><span class="o">.</span><span class="n">isfinite</span><span class="p">(</span><span class="n">age</span><span class="p">)</span> <span class="o">|</span> <span class="p">(</span><span class="n">age</span> <span class="o">&lt;=</span> <span class="mi">0</span><span class="p">)</span>
-            
+
             <span class="c1"># Move only newly seeded particles on land to ocean</span>
             <span class="n">lon</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">elements_scheduled</span><span class="o">.</span><span class="n">lon</span><span class="p">,</span> <span class="n">copy</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="n">dtype</span><span class="o">=</span><span class="nb">float</span><span class="p">)</span>
             <span class="n">lat</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">elements_scheduled</span><span class="o">.</span><span class="n">lat</span><span class="p">,</span> <span class="n">copy</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="n">dtype</span><span class="o">=</span><span class="nb">float</span><span class="p">)</span>
             <span class="n">orig_lon</span><span class="p">,</span> <span class="n">orig_lat</span> <span class="o">=</span> <span class="n">lon</span><span class="o">.</span><span class="n">copy</span><span class="p">(),</span> <span class="n">lat</span><span class="o">.</span><span class="n">copy</span><span class="p">()</span>
-            
+
             <span class="n">lon</span><span class="p">,</span> <span class="n">lat</span><span class="p">,</span> <span class="n">_</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">closest_ocean_points</span><span class="p">(</span><span class="n">lon</span><span class="p">,</span> <span class="n">lat</span><span class="p">)</span>
             <span class="k">if</span> <span class="n">np</span><span class="o">.</span><span class="n">any</span><span class="p">(</span><span class="o">~</span><span class="n">newseed</span><span class="p">):</span>
                 <span class="n">lon</span><span class="p">[</span><span class="o">~</span><span class="n">newseed</span><span class="p">]</span> <span class="o">=</span> <span class="n">orig_lon</span><span class="p">[</span><span class="o">~</span><span class="n">newseed</span><span class="p">]</span>
