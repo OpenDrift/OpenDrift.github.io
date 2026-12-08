@@ -211,6 +211,7 @@
         <span class="c1">#'conc3': {'fallback': 1.e-3},</span>
         <span class="s1">'spm'</span><span class="p">:</span> <span class="p">{</span><span class="s1">'fallback'</span><span class="p">:</span> <span class="mi">1</span><span class="p">},</span>
         <span class="s1">'ocean_mixed_layer_thickness'</span><span class="p">:</span> <span class="p">{</span><span class="s1">'fallback'</span><span class="p">:</span> <span class="mi">50</span><span class="p">},</span>
+        <span class="s1">'sea_ice_area_fraction'</span><span class="p">:</span> <span class="p">{</span><span class="s1">'fallback'</span><span class="p">:</span> <span class="mi">0</span><span class="p">,</span> <span class="s1">'important'</span><span class="p">:</span> <span class="kc">False</span><span class="p">},</span>
         <span class="s1">'active_sediment_layer_thickness'</span><span class="p">:</span> <span class="p">{</span><span class="s1">'fallback'</span><span class="p">:</span> <span class="mf">0.03</span><span class="p">},</span> <span class="c1"># TODO - currently not used, redundant with 'chemical:sediment:mixing_depth'</span>
         <span class="s1">'doc'</span><span class="p">:</span> <span class="p">{</span><span class="s1">'fallback'</span><span class="p">:</span> <span class="mf">0.0</span><span class="p">},</span>
         <span class="c1"># Variables for dissociation</span>
@@ -310,6 +311,13 @@
             <span class="s1">'chemical:transformations:volatilization'</span><span class="p">:</span> <span class="p">{</span><span class="s1">'type'</span><span class="p">:</span> <span class="s1">'bool'</span><span class="p">,</span> <span class="s1">'default'</span><span class="p">:</span> <span class="kc">False</span><span class="p">,</span>
                 <span class="s1">'description'</span><span class="p">:</span> <span class="s1">'Chemical is evaporated.'</span><span class="p">,</span>
                 <span class="s1">'level'</span><span class="p">:</span> <span class="n">CONFIG_LEVEL_BASIC</span><span class="p">},</span>
+            <span class="s1">'chemical:transformations:volatilization_sea_ice'</span><span class="p">:</span> <span class="p">{</span><span class="s1">'type'</span><span class="p">:</span> <span class="s1">'bool'</span><span class="p">,</span> <span class="s1">'default'</span><span class="p">:</span> <span class="kc">False</span><span class="p">,</span>
+                <span class="s1">'description'</span><span class="p">:</span> <span class="s1">'Volatilization only through the open water: rate scaled by 1 - sea_ice_area_fraction.'</span><span class="p">,</span>
+                <span class="s1">'level'</span><span class="p">:</span> <span class="n">CONFIG_LEVEL_ADVANCED</span><span class="p">},</span>
+            <span class="s1">'chemical:transformations:volatile_fraction'</span><span class="p">:</span> <span class="p">{</span><span class="s1">'type'</span><span class="p">:</span> <span class="s1">'float'</span><span class="p">,</span> <span class="s1">'default'</span><span class="p">:</span> <span class="mf">1.</span><span class="p">,</span> <span class="s1">'min'</span><span class="p">:</span> <span class="mf">0.</span><span class="p">,</span> <span class="s1">'max'</span><span class="p">:</span> <span class="mf">1.</span><span class="p">,</span>
+                <span class="s1">'units'</span><span class="p">:</span> <span class="s1">'1'</span><span class="p">,</span> <span class="s1">'level'</span><span class="p">:</span> <span class="n">CONFIG_LEVEL_ADVANCED</span><span class="p">,</span>
+                <span class="s1">'description'</span><span class="p">:</span> <span class="s1">'Fraction of the dissolved mass in the volatile form (e.g. Hg0 for mercury): '</span>
+                               <span class="s1">'volatilization rate scaled by it'</span><span class="p">},</span>
             <span class="s1">'chemical:transformations:degradation'</span><span class="p">:</span> <span class="p">{</span><span class="s1">'type'</span><span class="p">:</span> <span class="s1">'bool'</span><span class="p">,</span> <span class="s1">'default'</span><span class="p">:</span> <span class="kc">False</span><span class="p">,</span>
                 <span class="s1">'description'</span><span class="p">:</span> <span class="s1">'Chemical mass is degraded.'</span><span class="p">,</span>
                 <span class="s1">'level'</span><span class="p">:</span> <span class="n">CONFIG_LEVEL_BASIC</span><span class="p">},</span>
@@ -453,7 +461,8 @@
                          <span class="s1">'C2-Phenanthrene'</span><span class="p">,</span><span class="s1">'Benzo-b-fluoranthene'</span><span class="p">,</span><span class="s1">'Chrysene'</span><span class="p">,</span>
                          <span class="s1">'C3-Dibenzothiophene'</span><span class="p">,</span><span class="s1">'C3-Phenanthrene'</span><span class="p">,</span>
                          <span class="s1">'Benzo-k-fluoranthene'</span><span class="p">,</span><span class="s1">'Benzo-ghi-perylene'</span><span class="p">,</span><span class="s1">'Indeno-123cd-pyrene'</span><span class="p">,</span>
-                         <span class="s1">'Copper'</span><span class="p">,</span><span class="s1">'Cadmium'</span><span class="p">,</span><span class="s1">'Chromium'</span><span class="p">,</span><span class="s1">'Lead'</span><span class="p">,</span><span class="s1">'Vanadium'</span><span class="p">,</span><span class="s1">'Zinc'</span><span class="p">,</span><span class="s1">'Nickel'</span><span class="p">,</span><span class="s1">'Tralopyril'</span><span class="p">,</span><span class="s1">'Econea'</span><span class="p">],</span>
+                         <span class="s1">'Copper'</span><span class="p">,</span><span class="s1">'Cadmium'</span><span class="p">,</span><span class="s1">'Chromium'</span><span class="p">,</span><span class="s1">'Lead'</span><span class="p">,</span><span class="s1">'Vanadium'</span><span class="p">,</span><span class="s1">'Zinc'</span><span class="p">,</span><span class="s1">'Nickel'</span><span class="p">,</span><span class="s1">'Arsenic'</span><span class="p">,</span><span class="s1">'Mercury'</span><span class="p">,</span>
+                         <span class="s1">'Tralopyril'</span><span class="p">,</span><span class="s1">'Econea'</span><span class="p">],</span>
                 <span class="s1">'default'</span><span class="p">:</span> <span class="kc">None</span><span class="p">,</span>
                 <span class="s1">'level'</span><span class="p">:</span> <span class="n">CONFIG_LEVEL_ESSENTIAL</span><span class="p">,</span> <span class="s1">'description'</span><span class="p">:</span> <span class="s1">''</span><span class="p">},</span>
             <span class="p">})</span>
@@ -1529,8 +1538,9 @@
                 <span class="n">sed_H</span>       <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">get_config</span><span class="p">(</span><span class="s1">'chemical:sediment:layer_thickness'</span><span class="p">)</span>      <span class="c1"># thickness of seabed interaction layer (m)</span>
 
                 <span class="c1"># Adjust Kd for salinity according to Perianez 2018 https://doi.org/10.1016/j.jenvrad.2018.02.014</span>
+                <span class="n">Kd</span><span class="o">=</span><span class="n">Kd0</span>
                 <span class="k">if</span> <span class="n">S0</span><span class="o">&gt;</span><span class="mi">0</span><span class="p">:</span>
-                    <span class="n">Kd</span><span class="o">=</span><span class="n">Kd0</span><span class="o">*</span><span class="p">(</span><span class="n">S0</span><span class="o">+</span><span class="n">salinity</span><span class="p">[</span><span class="bp">self</span><span class="o">.</span><span class="n">elements</span><span class="o">.</span><span class="n">specie</span><span class="o">==</span><span class="bp">self</span><span class="o">.</span><span class="n">num_lmm</span><span class="p">])</span><span class="o">/</span><span class="n">S0</span>
+                    <span class="n">Kd</span><span class="o">=</span><span class="n">Kd0</span><span class="o">*</span><span class="n">S0</span><span class="o">/</span><span class="p">(</span><span class="n">S0</span><span class="o">+</span><span class="n">salinity</span><span class="p">[</span><span class="bp">self</span><span class="o">.</span><span class="n">elements</span><span class="o">.</span><span class="n">specie</span><span class="o">==</span><span class="bp">self</span><span class="o">.</span><span class="n">num_lmm</span><span class="p">])</span>
 
                 <span class="bp">self</span><span class="o">.</span><span class="n">elements</span><span class="o">.</span><span class="n">transfer_rates1D</span><span class="p">[</span><span class="bp">self</span><span class="o">.</span><span class="n">elements</span><span class="o">.</span><span class="n">specie</span><span class="o">==</span><span class="bp">self</span><span class="o">.</span><span class="n">num_lmm</span><span class="p">,</span><span class="bp">self</span><span class="o">.</span><span class="n">num_prev</span><span class="p">]</span> <span class="o">=</span> \
                     <span class="n">Dc</span> <span class="o">*</span> <span class="n">Kd</span> <span class="o">*</span> <span class="n">concSPM</span><span class="p">[</span><span class="bp">self</span><span class="o">.</span><span class="n">elements</span><span class="o">.</span><span class="n">specie</span><span class="o">==</span><span class="bp">self</span><span class="o">.</span><span class="n">num_lmm</span><span class="p">]</span>      <span class="c1"># k13</span>
@@ -1995,6 +2005,9 @@
             <span class="c1">#print('MTCvol        ',len(MTCvol),min(MTCvol),max(MTCvol),'cm/s')</span>
 
             <span class="n">K_volatilization</span> <span class="o">=</span> <span class="mf">0.01</span> <span class="o">*</span> <span class="n">MTCvol</span> <span class="o">/</span> <span class="n">Thick</span> <span class="c1"># (1/s)</span>
+            <span class="n">K_volatilization</span> <span class="o">=</span> <span class="n">K_volatilization</span> <span class="o">*</span> <span class="bp">self</span><span class="o">.</span><span class="n">get_config</span><span class="p">(</span><span class="s1">'chemical:transformations:volatile_fraction'</span><span class="p">)</span>
+            <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">get_config</span><span class="p">(</span><span class="s1">'chemical:transformations:volatilization_sea_ice'</span><span class="p">)</span> <span class="ow">is</span> <span class="kc">True</span><span class="p">:</span>
+                <span class="n">K_volatilization</span> <span class="o">=</span> <span class="n">K_volatilization</span> <span class="o">*</span> <span class="p">(</span><span class="mi">1</span> <span class="o">-</span> <span class="n">np</span><span class="o">.</span><span class="n">clip</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">nan_to_num</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">environment</span><span class="o">.</span><span class="n">sea_ice_area_fraction</span><span class="p">[</span><span class="n">W</span><span class="p">]),</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">1</span><span class="p">))</span>
 
             <span class="c1">#logger.debug('MTCa: %s cm/s' % MTCa)</span>
             <span class="c1">#logger.debug('MTCw: %s cm/s' % MTCw)</span>
@@ -2033,7 +2046,7 @@
         <span class="c1"># Degradation and Volatilization</span>
         <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">get_config</span><span class="p">(</span><span class="s1">'chemical:transfer_setup'</span><span class="p">)</span><span class="o">==</span><span class="s1">'organics'</span><span class="p">:</span>
             <span class="bp">self</span><span class="o">.</span><span class="n">degradation</span><span class="p">()</span>
-            <span class="bp">self</span><span class="o">.</span><span class="n">volatilization</span><span class="p">()</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">volatilization</span><span class="p">()</span>
 
         <span class="c1"># Dynamic Partitioning</span>
         <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">get_config</span><span class="p">(</span><span class="s1">'chemical:dynamic_partitioning'</span><span class="p">)</span> <span class="ow">is</span> <span class="kc">True</span><span class="p">:</span>
@@ -3181,6 +3194,9 @@
 <span class="sd">                * time       (time) datetime64[ns]</span>
 
 <span class="sd">            radius:      scalar, unit: meters</span>
+<span class="sd">            radius_type: 'cell' spreads elements uniformly over their whole source cell</span>
+<span class="sd">                         (radius ignored); 'adaptive' is a disk of radius capped at the</span>
+<span class="sd">                         cell's half-width; other values go to seed_elements</span>
 <span class="sd">            lowerbound:  scalar, elements with lower values are discarded</span>
 <span class="sd">        """</span>
 
@@ -3249,6 +3265,41 @@
             <span class="sa">f</span><span class="s1">'</span><span class="si">{</span><span class="n">n_tot</span><span class="si">}</span><span class="s1"> elements (single seed_elements call)'</span>
         <span class="p">)</span>
         <span class="n">z</span> <span class="o">=</span> <span class="o">-</span><span class="n">np</span><span class="o">.</span><span class="n">random</span><span class="o">.</span><span class="n">uniform</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="n">n_tot</span><span class="p">)</span>
+
+        <span class="c1"># 'cell': uniform over the whole source cell (regular lon/lat grid,</span>
+        <span class="c1"># coordinates at cell centres); radius is ignored.</span>
+        <span class="k">if</span> <span class="n">kwargs</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s1">'radius_type'</span><span class="p">)</span> <span class="o">==</span> <span class="s1">'cell'</span><span class="p">:</span>
+            <span class="k">for</span> <span class="n">coord</span><span class="p">,</span> <span class="n">pos</span> <span class="ow">in</span> <span class="p">((</span><span class="s1">'longitude'</span><span class="p">,</span> <span class="n">lon_e</span><span class="p">),</span> <span class="p">(</span><span class="s1">'latitude'</span><span class="p">,</span> <span class="n">lat_e</span><span class="p">)):</span>
+                <span class="k">if</span> <span class="n">steam</span><span class="p">[</span><span class="n">coord</span><span class="p">]</span><span class="o">.</span><span class="n">size</span> <span class="o">&gt;</span> <span class="mi">1</span><span class="p">:</span>
+                    <span class="n">step</span> <span class="o">=</span> <span class="nb">float</span><span class="p">(</span><span class="nb">abs</span><span class="p">(</span><span class="n">steam</span><span class="p">[</span><span class="n">coord</span><span class="p">][</span><span class="mi">1</span><span class="p">]</span> <span class="o">-</span> <span class="n">steam</span><span class="p">[</span><span class="n">coord</span><span class="p">][</span><span class="mi">0</span><span class="p">]))</span>
+                    <span class="n">pos</span> <span class="o">+=</span> <span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">random</span><span class="o">.</span><span class="n">random</span><span class="p">(</span><span class="n">n_tot</span><span class="p">)</span> <span class="o">-</span> <span class="mf">0.5</span><span class="p">)</span> <span class="o">*</span> <span class="n">step</span>
+            <span class="n">radius</span> <span class="o">=</span> <span class="mi">0</span>
+            <span class="n">kwargs</span> <span class="o">=</span> <span class="nb">dict</span><span class="p">(</span><span class="n">kwargs</span><span class="p">)</span>
+            <span class="n">kwargs</span><span class="p">[</span><span class="s1">'radius_type'</span><span class="p">]</span> <span class="o">=</span> <span class="s1">'uniform'</span>
+
+        <span class="c1"># 'adaptive': hard-capped disk, radius also shrunk per element to</span>
+        <span class="c1"># stay inside its own source cell (cos(lat)-scaled lon width).</span>
+        <span class="k">if</span> <span class="n">kwargs</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s1">'radius_type'</span><span class="p">)</span> <span class="o">==</span> <span class="s1">'adaptive'</span><span class="p">:</span>
+            <span class="n">m_per_deg</span> <span class="o">=</span> <span class="mf">111320.0</span>
+            <span class="k">if</span> <span class="n">steam</span><span class="o">.</span><span class="n">longitude</span><span class="o">.</span><span class="n">size</span> <span class="o">&gt;</span> <span class="mi">1</span><span class="p">:</span>
+                <span class="n">dlon_deg</span> <span class="o">=</span> <span class="nb">float</span><span class="p">(</span><span class="nb">abs</span><span class="p">(</span><span class="n">steam</span><span class="o">.</span><span class="n">longitude</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span> <span class="o">-</span> <span class="n">steam</span><span class="o">.</span><span class="n">longitude</span><span class="p">[</span><span class="mi">0</span><span class="p">]))</span>
+            <span class="k">else</span><span class="p">:</span>
+                <span class="n">dlon_deg</span> <span class="o">=</span> <span class="kc">None</span>
+            <span class="k">if</span> <span class="n">steam</span><span class="o">.</span><span class="n">latitude</span><span class="o">.</span><span class="n">size</span> <span class="o">&gt;</span> <span class="mi">1</span><span class="p">:</span>
+                <span class="n">dlat_deg</span> <span class="o">=</span> <span class="nb">float</span><span class="p">(</span><span class="nb">abs</span><span class="p">(</span><span class="n">steam</span><span class="o">.</span><span class="n">latitude</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span> <span class="o">-</span> <span class="n">steam</span><span class="o">.</span><span class="n">latitude</span><span class="p">[</span><span class="mi">0</span><span class="p">]))</span>
+            <span class="k">else</span><span class="p">:</span>
+                <span class="n">dlat_deg</span> <span class="o">=</span> <span class="kc">None</span>
+            <span class="n">half_widths_m</span> <span class="o">=</span> <span class="p">[]</span>
+            <span class="k">if</span> <span class="n">dlon_deg</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
+                <span class="n">half_widths_m</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="mf">0.5</span> <span class="o">*</span> <span class="n">dlon_deg</span> <span class="o">*</span> <span class="n">m_per_deg</span> <span class="o">*</span> <span class="n">np</span><span class="o">.</span><span class="n">cos</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">radians</span><span class="p">(</span><span class="n">lat_e</span><span class="p">)))</span>
+            <span class="k">if</span> <span class="n">dlat_deg</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
+                <span class="n">half_widths_m</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">full</span><span class="p">(</span><span class="n">n_tot</span><span class="p">,</span> <span class="mf">0.5</span> <span class="o">*</span> <span class="n">dlat_deg</span> <span class="o">*</span> <span class="n">m_per_deg</span><span class="p">))</span>
+            <span class="k">if</span> <span class="n">half_widths_m</span><span class="p">:</span>
+                <span class="n">cell_radius_m</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">min</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">stack</span><span class="p">(</span><span class="n">half_widths_m</span><span class="p">),</span> <span class="n">axis</span><span class="o">=</span><span class="mi">0</span><span class="p">)</span>
+                <span class="n">radius</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">minimum</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">full</span><span class="p">(</span><span class="n">n_tot</span><span class="p">,</span> <span class="n">radius</span><span class="p">,</span> <span class="n">dtype</span><span class="o">=</span><span class="nb">float</span><span class="p">),</span> <span class="n">cell_radius_m</span><span class="p">)</span>
+            <span class="n">kwargs</span> <span class="o">=</span> <span class="nb">dict</span><span class="p">(</span><span class="n">kwargs</span><span class="p">)</span>
+            <span class="n">kwargs</span><span class="p">[</span><span class="s1">'radius_type'</span><span class="p">]</span> <span class="o">=</span> <span class="s1">'uniform'</span>
+
         <span class="bp">self</span><span class="o">.</span><span class="n">seed_elements</span><span class="p">(</span>
             <span class="n">lon</span><span class="o">=</span><span class="n">lon_e</span><span class="p">,</span>
             <span class="n">lat</span><span class="o">=</span><span class="n">lat_e</span><span class="p">,</span>
@@ -3260,6 +3311,7 @@
             <span class="n">mass_volatilized</span><span class="o">=</span><span class="mi">0</span><span class="p">,</span>
             <span class="n">z</span><span class="o">=</span><span class="n">z</span><span class="p">,</span>
             <span class="n">origin_marker</span><span class="o">=</span><span class="mi">1</span><span class="p">,</span>
+            <span class="o">**</span><span class="n">kwargs</span><span class="p">,</span>
         <span class="p">)</span></div>
 
 
@@ -3511,30 +3563,35 @@
 
         <span class="k">elif</span> <span class="bp">self</span><span class="o">.</span><span class="n">get_config</span><span class="p">(</span><span class="s1">'chemical:compound'</span><span class="p">)</span> <span class="o">==</span> <span class="s2">"Copper"</span><span class="p">:</span>
             <span class="bp">self</span><span class="o">.</span><span class="n">set_config</span><span class="p">(</span><span class="s1">'chemical:transfer_setup'</span><span class="p">,</span><span class="s1">'metals'</span><span class="p">)</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">set_config</span><span class="p">(</span><span class="s1">'chemical:transformations:volatile_fraction'</span><span class="p">,</span> <span class="mi">0</span><span class="p">)</span>
             <span class="bp">self</span><span class="o">.</span><span class="n">set_config</span><span class="p">(</span><span class="s1">'chemical:transformations:Kd'</span><span class="p">,</span> <span class="mf">60.1</span><span class="p">)</span>            <span class="c1"># Tomczak et Al 2019</span>
             <span class="c1">#self.set_config('chemical:transformations:Kd', 50)             # Merlin Expo, high confidence</span>
             <span class="bp">self</span><span class="o">.</span><span class="n">set_config</span><span class="p">(</span><span class="s1">'chemical:transformations:S0'</span><span class="p">,</span> <span class="mf">17.0</span><span class="p">)</span>            <span class="c1"># note below</span>
 
         <span class="k">elif</span> <span class="bp">self</span><span class="o">.</span><span class="n">get_config</span><span class="p">(</span><span class="s1">'chemical:compound'</span><span class="p">)</span> <span class="o">==</span> <span class="s2">"Zinc"</span><span class="p">:</span>
             <span class="bp">self</span><span class="o">.</span><span class="n">set_config</span><span class="p">(</span><span class="s1">'chemical:transfer_setup'</span><span class="p">,</span><span class="s1">'metals'</span><span class="p">)</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">set_config</span><span class="p">(</span><span class="s1">'chemical:transformations:volatile_fraction'</span><span class="p">,</span> <span class="mi">0</span><span class="p">)</span>
             <span class="bp">self</span><span class="o">.</span><span class="n">set_config</span><span class="p">(</span><span class="s1">'chemical:transformations:Kd'</span><span class="p">,</span> <span class="mi">173</span><span class="p">)</span>             <span class="c1"># Tomczak et Al 2019</span>
             <span class="c1">#self.set_config('chemical:transformations:Kd', 100)            # Merlin Expo, high confidence</span>
             <span class="bp">self</span><span class="o">.</span><span class="n">set_config</span><span class="p">(</span><span class="s1">'chemical:transformations:S0'</span><span class="p">,</span> <span class="mf">17.0</span><span class="p">)</span>            <span class="c1"># note below</span>
 
         <span class="k">elif</span> <span class="bp">self</span><span class="o">.</span><span class="n">get_config</span><span class="p">(</span><span class="s1">'chemical:compound'</span><span class="p">)</span> <span class="o">==</span> <span class="s2">"Lead"</span><span class="p">:</span>
             <span class="bp">self</span><span class="o">.</span><span class="n">set_config</span><span class="p">(</span><span class="s1">'chemical:transfer_setup'</span><span class="p">,</span><span class="s1">'metals'</span><span class="p">)</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">set_config</span><span class="p">(</span><span class="s1">'chemical:transformations:volatile_fraction'</span><span class="p">,</span> <span class="mi">0</span><span class="p">)</span>
             <span class="bp">self</span><span class="o">.</span><span class="n">set_config</span><span class="p">(</span><span class="s1">'chemical:transformations:Kd'</span><span class="p">,</span> <span class="mi">369</span><span class="p">)</span>             <span class="c1"># Tomczak et Al 2019</span>
             <span class="c1">#self.set_config('chemical:transformations:Kd', 500)            # Merlin Expo, strong confidence</span>
             <span class="bp">self</span><span class="o">.</span><span class="n">set_config</span><span class="p">(</span><span class="s1">'chemical:transformations:S0'</span><span class="p">,</span> <span class="mf">17.0</span><span class="p">)</span>            <span class="c1"># note below</span>
 
         <span class="k">elif</span> <span class="bp">self</span><span class="o">.</span><span class="n">get_config</span><span class="p">(</span><span class="s1">'chemical:compound'</span><span class="p">)</span> <span class="o">==</span> <span class="s2">"Vanadium"</span><span class="p">:</span>
             <span class="bp">self</span><span class="o">.</span><span class="n">set_config</span><span class="p">(</span><span class="s1">'chemical:transfer_setup'</span><span class="p">,</span><span class="s1">'metals'</span><span class="p">)</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">set_config</span><span class="p">(</span><span class="s1">'chemical:transformations:volatile_fraction'</span><span class="p">,</span> <span class="mi">0</span><span class="p">)</span>
             <span class="bp">self</span><span class="o">.</span><span class="n">set_config</span><span class="p">(</span><span class="s1">'chemical:transformations:Kd'</span><span class="p">,</span> <span class="mf">42.9</span><span class="p">)</span>            <span class="c1"># Tomczak et Al 2019</span>
             <span class="c1">#self.set_config('chemical:transformations:Kd', 5)              # Merlin Expo, weak confidence</span>
             <span class="bp">self</span><span class="o">.</span><span class="n">set_config</span><span class="p">(</span><span class="s1">'chemical:transformations:S0'</span><span class="p">,</span> <span class="mf">17.0</span><span class="p">)</span>            <span class="c1"># note below</span>
 
         <span class="k">elif</span> <span class="bp">self</span><span class="o">.</span><span class="n">get_config</span><span class="p">(</span><span class="s1">'chemical:compound'</span><span class="p">)</span> <span class="o">==</span> <span class="s2">"Cadmium"</span><span class="p">:</span>
             <span class="bp">self</span><span class="o">.</span><span class="n">set_config</span><span class="p">(</span><span class="s1">'chemical:transfer_setup'</span><span class="p">,</span><span class="s1">'metals'</span><span class="p">)</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">set_config</span><span class="p">(</span><span class="s1">'chemical:transformations:volatile_fraction'</span><span class="p">,</span> <span class="mi">0</span><span class="p">)</span>
             <span class="bp">self</span><span class="o">.</span><span class="n">set_config</span><span class="p">(</span><span class="s1">'chemical:transformations:Kd'</span><span class="p">,</span> <span class="mi">134</span><span class="p">)</span>             <span class="c1"># Tomczak et Al 2019</span>
             <span class="c1">#self.set_config('chemical:transformations:Kd', 79)             # Merlin Expo, strong confidence</span>
             <span class="c1">#self.set_config('chemical:transformations:Kd', 6.6)            # Turner Millward 2002</span>
@@ -3542,6 +3599,7 @@
 
         <span class="k">elif</span> <span class="bp">self</span><span class="o">.</span><span class="n">get_config</span><span class="p">(</span><span class="s1">'chemical:compound'</span><span class="p">)</span> <span class="o">==</span> <span class="s2">"Chromium"</span><span class="p">:</span>
             <span class="bp">self</span><span class="o">.</span><span class="n">set_config</span><span class="p">(</span><span class="s1">'chemical:transfer_setup'</span><span class="p">,</span><span class="s1">'metals'</span><span class="p">)</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">set_config</span><span class="p">(</span><span class="s1">'chemical:transformations:volatile_fraction'</span><span class="p">,</span> <span class="mi">0</span><span class="p">)</span>
             <span class="bp">self</span><span class="o">.</span><span class="n">set_config</span><span class="p">(</span><span class="s1">'chemical:transformations:Kd'</span><span class="p">,</span> <span class="mi">124</span><span class="p">)</span>             <span class="c1"># Tomczak et Al 2019</span>
             <span class="c1">#self.set_config('chemical:transformations:Kd', 130)            # Cr(III) Merlin Expo, moderate confidence</span>
             <span class="c1">#self.set_config('chemical:transformations:Kd', 180)            # Turner Millward 2002</span>
@@ -3549,10 +3607,41 @@
 
         <span class="k">elif</span> <span class="bp">self</span><span class="o">.</span><span class="n">get_config</span><span class="p">(</span><span class="s1">'chemical:compound'</span><span class="p">)</span> <span class="o">==</span> <span class="s2">"Nickel"</span><span class="p">:</span>
             <span class="bp">self</span><span class="o">.</span><span class="n">set_config</span><span class="p">(</span><span class="s1">'chemical:transfer_setup'</span><span class="p">,</span><span class="s1">'metals'</span><span class="p">)</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">set_config</span><span class="p">(</span><span class="s1">'chemical:transformations:volatile_fraction'</span><span class="p">,</span> <span class="mi">0</span><span class="p">)</span>
             <span class="bp">self</span><span class="o">.</span><span class="n">set_config</span><span class="p">(</span><span class="s1">'chemical:transformations:Kd'</span><span class="p">,</span> <span class="mf">31.1</span><span class="p">)</span>            <span class="c1"># Tomczak et Al 2019</span>
             <span class="c1">#self.set_config('chemical:transformations:Kd', 25)             # Merlin Expo, strong confidence</span>
             <span class="c1">#self.set_config('chemical:transformations:Kd', 5.3)            # Turner Millward 2002</span>
-            <span class="bp">self</span><span class="o">.</span><span class="n">set_config</span><span class="p">(</span><span class="s1">'chemical:transformations:S0'</span><span class="p">,</span> <span class="mf">17.0</span><span class="p">)</span>            <span class="c1"># note below</span></div>
+            <span class="bp">self</span><span class="o">.</span><span class="n">set_config</span><span class="p">(</span><span class="s1">'chemical:transformations:S0'</span><span class="p">,</span> <span class="mf">17.0</span><span class="p">)</span>            <span class="c1"># note below</span>
+
+        <span class="k">elif</span> <span class="bp">self</span><span class="o">.</span><span class="n">get_config</span><span class="p">(</span><span class="s1">'chemical:compound'</span><span class="p">)</span> <span class="o">==</span> <span class="s2">"Arsenic"</span><span class="p">:</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">set_config</span><span class="p">(</span><span class="s1">'chemical:transfer_setup'</span><span class="p">,</span><span class="s1">'metals'</span><span class="p">)</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">set_config</span><span class="p">(</span><span class="s1">'chemical:transformations:volatile_fraction'</span><span class="p">,</span> <span class="mi">0</span><span class="p">)</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">set_config</span><span class="p">(</span><span class="s1">'chemical:transformations:Kd'</span><span class="p">,</span> <span class="mf">52.8</span><span class="p">)</span>            <span class="c1"># Tomczak et Al 2019</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">set_config</span><span class="p">(</span><span class="s1">'chemical:transformations:S0'</span><span class="p">,</span> <span class="mf">17.0</span><span class="p">)</span>            <span class="c1"># note below</span>
+
+        <span class="k">elif</span> <span class="bp">self</span><span class="o">.</span><span class="n">get_config</span><span class="p">(</span><span class="s1">'chemical:compound'</span><span class="p">)</span> <span class="o">==</span> <span class="s2">"Mercury"</span><span class="p">:</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">set_config</span><span class="p">(</span><span class="s1">'chemical:transfer_setup'</span><span class="p">,</span><span class="s1">'metals'</span><span class="p">)</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">set_config</span><span class="p">(</span><span class="s1">'chemical:transformations:Kd'</span><span class="p">,</span> <span class="mi">128</span><span class="p">)</span>             <span class="c1"># Tomczak et Al 2019</span>
+            <span class="c1"># no salinity correction: Hg Kd rises with salinity (salting out, Turner et al 2001), not modelled yet</span>
+            <span class="c1"># https://doi.org/10.1021/es010933a</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">set_config</span><span class="p">(</span><span class="s1">'chemical:transformations:S0'</span><span class="p">,</span> <span class="mi">0</span><span class="p">)</span>
+            <span class="c1"># Volatilization of the elemental mercury (Hg0) part of the dissolved mercury, a fixed fraction.</span>
+            <span class="c1"># Dissolved gaseous Hg is reported at ~5-25 % of total Hg in surface seawater (e.g. the review</span>
+            <span class="c1"># "Mercury in Marine and Oceanic Waters - a Review", https://pmc.ncbi.nlm.nih.gov/articles/PMC5013138/);</span>
+            <span class="c1"># 0.1 is a chosen value, the original measurements not checked</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">set_config</span><span class="p">(</span><span class="s1">'chemical:transformations:volatile_fraction'</span><span class="p">,</span> <span class="mf">0.1</span><span class="p">)</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">set_config</span><span class="p">(</span><span class="s1">'chemical:transformations:MolWt'</span><span class="p">,</span> <span class="mf">200.59</span><span class="p">)</span>
+            <span class="c1"># Vapour pressure and solubility only set Henry together (and the flux is water-side limited:</span>
+            <span class="c1"># Henry x0.5 changes it by ~3 %)</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">set_config</span><span class="p">(</span><span class="s1">'chemical:transformations:Vpress'</span><span class="p">,</span> <span class="mf">0.27</span><span class="p">)</span>            <span class="c1"># Pa, Hg0 at 25 C</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">set_config</span><span class="p">(</span><span class="s1">'chemical:transformations:Tref_Vpress'</span><span class="p">,</span> <span class="mi">25</span><span class="p">)</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">set_config</span><span class="p">(</span><span class="s1">'chemical:transformations:DeltaH_Vpress'</span><span class="p">,</span> <span class="mi">59100</span><span class="p">)</span>    <span class="c1"># J/mol, Hg enthalpy of vaporization</span>
+            <span class="c1"># Solubility and its enthalpy chosen so that Henry matches Andersson et al 2008 (Chemosphere 73, 587),</span>
+            <span class="c1"># https://doi.org/10.1016/j.chemosphere.2008.05.067: dimensionless H = exp(-2404.3/T + 6.92),</span>
+            <span class="c1"># 0.317 at 25 C (equation not checked in the paper); measured Hg0 solubility is ~0.06 g/m3</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">set_config</span><span class="p">(</span><span class="s1">'chemical:transformations:Solub'</span><span class="p">,</span> <span class="mf">0.0689</span><span class="p">)</span>           <span class="c1"># g/m3</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">set_config</span><span class="p">(</span><span class="s1">'chemical:transformations:Tref_Solub'</span><span class="p">,</span> <span class="mi">25</span><span class="p">)</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">set_config</span><span class="p">(</span><span class="s1">'chemical:transformations:DeltaH_Solub'</span><span class="p">,</span> <span class="mi">36630</span><span class="p">)</span>     <span class="c1"># J/mol</span></div>
 
 
 <span class="c1"># Default value for S0 is set to 17.0. This correspond to a Kd at salinity 35 being 32.7%</span>
@@ -3561,6 +3650,7 @@
 <span class="c1"># selection of metals (Cd, Cr, Hg, Ni, Pb, Zn). This gives very similar results the value</span>
 <span class="c1"># 15.8, suggested in Perianez 2018.</span>
 <span class="c1"># https://doi.org/10.1016/j.apgeochem.2019.04.003</span>
+<span class="c1"># (Kd values from Tomczak et Al 2019: geometric mean for suspended sediment, in situ, Table S.2)</span>
 <span class="c1"># https://www-pub.iaea.org/MTCD/Publications/PDF/TRS422_web.pdf</span>
 <span class="c1"># https://doi.org/10.1016/j.jenvrad.2018.02.014</span>
 <span class="c1">#</span>
