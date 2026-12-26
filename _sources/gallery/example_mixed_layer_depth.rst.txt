@@ -21,14 +21,19 @@
 Mixing down to Mixed Layer Depth
 ================================
 
-.. GENERATED FROM PYTHON SOURCE LINES 6-11
+.. GENERATED FROM PYTHON SOURCE LINES 6-16
 
 .. code-block:: Python
 
 
+    import os
+    import tempfile
     from datetime import datetime, timedelta
+    import numpy as np
+    import xarray as xr
     from opendrift.models.oceandrift import OceanDrift
     from opendrift.readers.reader_constant import Reader as ConstantReader
+    from opendrift.readers.reader_netCDF_CF_generic import Reader
 
 
 
@@ -37,11 +42,11 @@ Mixing down to Mixed Layer Depth
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 12-13
+.. GENERATED FROM PYTHON SOURCE LINES 17-18
 
 Mixed Layer Depth of 20m West of 3 deg E, and 50m to the east
 
-.. GENERATED FROM PYTHON SOURCE LINES 13-18
+.. GENERATED FROM PYTHON SOURCE LINES 18-23
 
 .. code-block:: Python
 
@@ -57,11 +62,11 @@ Mixed Layer Depth of 20m West of 3 deg E, and 50m to the east
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 19-20
+.. GENERATED FROM PYTHON SOURCE LINES 24-25
 
 First with Sundby1983 parameterization of diffusivity, based on wind and MLD
 
-.. GENERATED FROM PYTHON SOURCE LINES 20-31
+.. GENERATED FROM PYTHON SOURCE LINES 25-36
 
 .. code-block:: Python
 
@@ -83,15 +88,15 @@ First with Sundby1983 parameterization of diffusivity, based on wind and MLD
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 32-33
+.. GENERATED FROM PYTHON SOURCE LINES 37-38
 
 .. image:: /gallery/animations/example_mixed_layer_depth_0.gif
 
-.. GENERATED FROM PYTHON SOURCE LINES 35-36
+.. GENERATED FROM PYTHON SOURCE LINES 40-41
 
 Same, but with Large1994 parameterization of diffusivity
 
-.. GENERATED FROM PYTHON SOURCE LINES 36-46
+.. GENERATED FROM PYTHON SOURCE LINES 41-51
 
 .. code-block:: Python
 
@@ -112,15 +117,15 @@ Same, but with Large1994 parameterization of diffusivity
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 47-48
+.. GENERATED FROM PYTHON SOURCE LINES 52-53
 
 .. image:: /gallery/animations/example_mixed_layer_depth_1.gif
 
-.. GENERATED FROM PYTHON SOURCE LINES 50-51
+.. GENERATED FROM PYTHON SOURCE LINES 55-56
 
 Using Large1994, but with 0 diffusivity below MLD
 
-.. GENERATED FROM PYTHON SOURCE LINES 51-61
+.. GENERATED FROM PYTHON SOURCE LINES 56-66
 
 .. code-block:: Python
 
@@ -141,14 +146,75 @@ Using Large1994, but with 0 diffusivity below MLD
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 62-63
+.. GENERATED FROM PYTHON SOURCE LINES 67-68
 
 .. image:: /gallery/animations/example_mixed_layer_depth_2.gif
+
+.. GENERATED FROM PYTHON SOURCE LINES 70-73
+
+Diffusivity from an ocean model, given on a few depth levels: two NorKyst800 profiles
+(2026-11-20 00 UTC) with a mixed layer of about 25 m (4.5E 62N) and about 55 m (3.5E 60N),
+each written to a small file and read like ocean model output, and seeded at its own longitude
+
+.. GENERATED FROM PYTHON SOURCE LINES 73-113
+
+.. code-block:: Python
+
+    levels = np.array([0, 1, 2, 3, 5, 7, 10, 15, 25, 50, 65, 75, 100])
+    K25 = [1e-6, 7e-3, 2.5e-2, 3.3e-2, 4.6e-2, 5.6e-2, 6.3e-2, 4.3e-2, 4.5e-5, 1.1e-6, 1.1e-6, 1.1e-6, 1.1e-6]
+    K55 = [1e-6, 7.8e-3, 1.9e-2, 2.4e-2, 3.5e-2, 4.5e-2, 6.1e-2, 8.8e-2, 1.2e-1, 6.7e-3, 1.9e-6, 1.1e-6, 1.1e-6]
+    # The values above are the AKs of NorKyst800 on thredds, rounded; uncomment to read them
+    # (or profiles from another time or position) from thredds instead:
+    # r = Reader('https://thredds.met.no/thredds/dodsC/fou-hi/norkystv3_800m_m00_be')
+    # env, prof = r.get_variables_interpolated(
+    #     ['ocean_vertical_diffusivity'], profiles=['ocean_vertical_diffusivity'], profiles_depth=100,
+    #     time=datetime(2026, 11, 20), lon=np.array([4.5, 3.5]), lat=np.array([62., 60.]), z=np.zeros(2))
+    # levels = -np.asarray(prof['z'])
+    # K25, K55 = np.asarray(prof['ocean_vertical_diffusivity']).T
+    t0 = datetime.now().replace(minute=0, second=0, microsecond=0)
+
+
+    def run_with_profile(K, lons):
+        lon, lat = np.arange(0, 6.01, .5), np.arange(59, 61.01, .5)
+        ds = xr.Dataset(
+            {'AKs': (('time', 'depth', 'lat', 'lon'), np.broadcast_to(np.array(K)[None, :, None, None],
+                                                                     (2, len(levels), len(lat), len(lon))).copy(),
+                     {'standard_name': 'ocean_vertical_diffusivity', 'units': 'm2 s-1'})},
+            coords={'time': [t0, t0 + timedelta(days=3)],
+                    'depth': ('depth', levels, {'standard_name': 'depth', 'positive': 'down', 'units': 'm'}),
+                    'lat': ('lat', lat, {'standard_name': 'latitude', 'units': 'degrees_north'}),
+                    'lon': ('lon', lon, {'standard_name': 'longitude', 'units': 'degrees_east'})})
+        diffusivity_file = os.path.join(tempfile.mkdtemp(), 'diffusivity_levels.nc')
+        ds.to_netcdf(diffusivity_file)
+        o = OceanDrift(loglevel=50)
+        o.add_reader(Reader(diffusivity_file))
+        o.set_config('drift:vertical_mixing', True)
+        o.set_config('vertical_mixing:diffusivitymodel', 'environment')
+        o.seed_cone(lon=lons, lat=[60, 60], time=t0, number=2500, z=-1)
+        o.run(duration=timedelta(hours=48))
+        return o
+
+
+    o55 = run_with_profile(K55, [3.25, 3.75])
+    o25 = run_with_profile(K25, [4.25, 4.75])
+    o55.animation_profile(compare=o25, legend=['NorKyst800 3.5E 60N, mixed layer ~55 m',
+                                               'NorKyst800 4.5E 62N, mixed layer ~25 m'])
+
+
+
+
+
+
+
+
+.. GENERATED FROM PYTHON SOURCE LINES 114-115
+
+.. image:: /gallery/animations/example_mixed_layer_depth_3.gif
 
 
 .. rst-class:: sphx-glr-timing
 
-   **Total running time of the script:** (0 minutes 50.256 seconds)
+   **Total running time of the script:** (1 minutes 5.303 seconds)
 
 
 .. _sphx_glr_download_gallery_example_mixed_layer_depth.py:
